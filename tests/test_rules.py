@@ -52,8 +52,8 @@ class SshRuleTests(unittest.TestCase):
 
     def test_success_after_failure_is_critical(self):
         events = [
-            ev("ssh_failed", user="sixbloq", offset=0),
-            ev("ssh_accepted", user="sixbloq", offset=60),
+            ev("ssh_failed", user="analista", offset=0),
+            ev("ssh_accepted", user="analista", offset=60),
         ]
         findings = rule_ssh_success_after_failure(events)
         self.assertEqual(len(findings), 1)
@@ -71,7 +71,7 @@ class SshRuleTests(unittest.TestCase):
         self.assertEqual(findings[0].severity, "medium")
 
     def test_sudo_failures(self):
-        events = [ev("sudo_failed", ip=None, user="sixbloq", offset=i * 5) for i in range(3)]
+        events = [ev("sudo_failed", ip=None, user="analista", offset=i * 5) for i in range(3)]
         findings = rule_sudo_failures(events, window_minutes=10)
         self.assertEqual(len(findings), 1)
         self.assertEqual(findings[0].severity, "medium")

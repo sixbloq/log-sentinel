@@ -20,12 +20,12 @@ class SshParserTests(unittest.TestCase):
 
     def test_accepted(self):
         event = parse_line(
-            "Dec  5 08:41:10 host sshd[102]: Accepted publickey for sixbloq "
+            "Dec  5 08:41:10 host sshd[102]: Accepted publickey for analista "
             "from 198.51.100.23 port 40010 ssh2",
             reference=REFERENCE,
         )
         self.assertEqual(event.kind, "ssh_accepted")
-        self.assertEqual(event.user, "sixbloq")
+        self.assertEqual(event.user, "analista")
 
     def test_invalid_user(self):
         event = parse_line(
@@ -36,12 +36,12 @@ class SshParserTests(unittest.TestCase):
 
     def test_sudo_failure(self):
         event = parse_line(
-            "Dec  5 08:41:30 host sudo[200]: sixbloq : 3 incorrect password attempts ; "
+            "Dec  5 08:41:30 host sudo[200]: analista : 3 incorrect password attempts ; "
             "TTY=pts/0 ; USER=root ; COMMAND=/usr/bin/pacman -Syu",
             reference=REFERENCE,
         )
         self.assertEqual(event.kind, "sudo_failed")
-        self.assertEqual(event.user, "sixbloq")
+        self.assertEqual(event.user, "analista")
 
     def test_iso_timestamp(self):
         event = parse_line(

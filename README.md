@@ -1,51 +1,53 @@
 # Log Sentinel
 
+**English** | [Español](README.es.md)
+
 [![Tests](https://github.com/sixbloq/log-sentinel/actions/workflows/tests.yml/badge.svg)](https://github.com/sixbloq/log-sentinel/actions/workflows/tests.yml)
 ![Python](https://img.shields.io/badge/python-3.10%2B-blue)
-![Sin dependencias](https://img.shields.io/badge/dependencias-ninguna-brightgreen)
-[![License: MIT](https://img.shields.io/badge/licencia-MIT-yellow.svg)](LICENSE)
+![No dependencies](https://img.shields.io/badge/dependencies-none-brightgreen)
+[![License: MIT](https://img.shields.io/badge/license-MIT-yellow.svg)](LICENSE)
 
-Mini-SIEM de línea de comandos: lee `auth.log`/`secure`, `access.log` de
-nginx/Apache o cualquier log con formato combinado, normaliza los eventos y los
-correlaciona con reglas de detección. Sin dependencias externas y sin enviar
-nada a ningún servicio.
+A command-line mini-SIEM: it reads `auth.log`/`secure`, nginx/Apache
+`access.log` or any log in combined format, normalizes events and correlates
+them with detection rules. No external dependencies and nothing is sent to any
+service.
 
-> **Uso responsable**: analiza solo logs de sistemas que administres o para los
-> que tengas autorización.
+> **Responsible use**: analyze only logs from systems you administer or have
+> authorization for.
 
-## Características
+## Features
 
-- **Formatos**: syslog (`auth.log`, `secure`, journald exportado), timestamps
-  ISO 8601 y web combinado (nginx/Apache). Lee `.gz` y `stdin`.
-- **Reglas de correlación** con ventanas de tiempo configurables.
-- **Normalización**: cada línea se convierte en un evento tipado
-  (`ssh_failed`, `ssh_accepted`, `ssh_invalid_user`, `sudo_failed`, `web_request`).
-- **Informe legible** o **JSON** para integrarlo con otras herramientas.
-- **Top IPs**: resumen de las fuentes más activas.
-- Solo biblioteca estándar: `re`, `gzip`, `datetime`, `argparse`...
+- **Formats**: syslog (`auth.log`, `secure`, exported journald), ISO 8601
+  timestamps and combined web logs (nginx/Apache). Reads `.gz` and `stdin`.
+- **Correlation rules** with configurable time windows.
+- **Normalization**: every line becomes a typed event (`ssh_failed`,
+  `ssh_accepted`, `ssh_invalid_user`, `sudo_failed`, `web_request`).
+- **Readable report** or **JSON** for integration with other tools.
+- **Top IPs**: summary of the most active sources.
+- Standard library only: `re`, `gzip`, `datetime`, `argparse`...
 
-## Reglas de detección
+## Detection rules
 
-| Regla | Qué detecta | Gravedad |
+| Rule | What it detects | Severity |
 | --- | --- | --- |
-| `ssh_bruteforce` | ≥ 5 fallos de contraseña SSH desde una IP dentro de la ventana | alto |
-| `ssh_success_after_failure` | Login SSH exitoso desde una IP con fallos previos (posible compromiso) | crítico |
-| `ssh_user_enumeration` | ≥ 5 usuarios distintos probados desde una IP | medio |
-| `sudo_failures` | ≥ 3 intentos de sudo con contraseña incorrecta | medio |
-| `web_scanning` | ≥ 10 respuestas 404 desde una IP en la ventana | medio |
-| `web_sensitive_paths` | Peticiones a `/.env`, `/.git`, `/etc/passwd`, traversal, phpMyAdmin... | alto/medio |
-| `web_injection` | Patrones de inyección SQL (`UNION SELECT`, `or 1=1`...) o XSS (`<script>`, `javascript:`...) | alto/medio |
-| `web_bad_agent` | User-Agent de sqlmap, nikto, nmap, hydra, gobuster, ffuf... | medio |
+| `ssh_bruteforce` | ≥ 5 SSH password failures from one IP inside the window | high |
+| `ssh_success_after_failure` | Successful SSH login from an IP with previous failures (possible compromise) | critical |
+| `ssh_user_enumeration` | ≥ 5 distinct users tried from one IP | medium |
+| `sudo_failures` | ≥ 3 sudo attempts with a wrong password | medium |
+| `web_scanning` | ≥ 10 404 responses from one IP in the window | medium |
+| `web_sensitive_paths` | Requests to `/.env`, `/.git`, `/etc/passwd`, traversal, phpMyAdmin... | high/medium |
+| `web_injection` | SQL injection patterns (`UNION SELECT`, `or 1=1`...) or XSS (`<script>`, `javascript:`...) | high/medium |
+| `web_bad_agent` | User-Agent of sqlmap, nikto, nmap, hydra, gobuster, ffuf... | medium |
 
-Lista siempre actualizada con:
+Always up to date with:
 
 ```bash
 python -m logsentinel --list-rules
 ```
 
-## Instalación
+## Installation
 
-Requiere Python 3.10 o superior.
+Requires Python 3.10 or newer.
 
 ```bash
 git clone https://github.com/sixbloq/log-sentinel.git
@@ -53,38 +55,38 @@ cd log-sentinel
 python -m logsentinel --help
 ```
 
-Opcionalmente instala el comando `logsentinel`:
+Optionally install the `logsentinel` command:
 
 ```bash
 pip install -e .
 ```
 
-## Uso
+## Usage
 
 ```bash
-# Un archivo de autenticación
+# A single authentication log
 python -m logsentinel /var/log/auth.log
 
-# Varios logs a la vez
+# Several logs at once
 python -m logsentinel auth.log access.log
 
-# Ventana de correlación de 5 minutos
+# 5-minute correlation window
 python -m logsentinel auth.log --window 5
 
-# Logs comprimidos por stdin
+# Compressed logs through stdin
 zcat access.log.gz | python -m logsentinel -
 
-# Guardar el informe en JSON
-python -m logsentinel auth.log access.log --json informe.json
+# Save the report as JSON
+python -m logsentinel auth.log access.log --json report.json
 
-# Demos incluidas en el repo
+# Demos included in the repo
 python -m logsentinel examples/auth-demo.log examples/access-demo.log
 ```
 
-El código de salida es `1` si hay hallazgos altos o críticos, `0` si no y `2`
-ante un error de uso o lectura.
+The exit code is `1` when there are high or critical findings, `0` otherwise,
+and `2` on a usage or read error.
 
-### Ejemplo de salida
+### Sample output
 
 ```
 Log Sentinel
@@ -93,12 +95,12 @@ Líneas: 35 | Eventos: 35 | Rango: 2026-12-05 08:40:01 -> 2026-12-05 08:45:13
 
 Hallazgos:
 [CRÍTICO ] ssh_success_after_failure  Éxito de login SSH tras fallos previos desde 198.51.100.23
-           198.51.100.23 | 2026-12-05 08:41:00 -> 2026-12-05 08:41:10 | usuario con éxito: sixbloq; usuarios fallidos: sixbloq
-           > Dec  5 08:41:10 ryoku sshd[102]: Accepted publickey for sixbloq from 198.51.100.23 port 40010 ssh2
+           198.51.100.23 | 2026-12-05 08:41:00 -> 2026-12-05 08:41:10 | usuario con éxito: analista; usuarios fallidos: analista
+           > Dec  5 08:41:10 server01 sshd[102]: Accepted publickey for analista from 198.51.100.23 port 40010 ssh2
 
 [ALTO    ] ssh_bruteforce  Fuerza bruta SSH desde 203.0.113.5: 7 fallos en 10 min
            203.0.113.5 | 2026-12-05 08:40:01 -> 2026-12-05 08:40:15 | usuarios probados: admin, oracle, postgres, root, test, ubuntu
-           > Dec  5 08:40:01 ryoku sshd[101]: Failed password for invalid user admin from 203.0.113.5 port 51022 ssh2
+           > Dec  5 08:40:01 server01 sshd[101]: Failed password for invalid user admin from 203.0.113.5 port 51022 ssh2
 
 [ALTO    ] web_injection  Posible inyección SQL desde 203.0.113.50: 1 petición(es)
            203.0.113.50 | 2026-12-05 08:45:11 -> 2026-12-05 08:45:11 | patrón SQL detectado en la URL
@@ -111,9 +113,11 @@ Top IPs:
   203.0.113.5           12 eventos
 ```
 
-### Informe JSON
+CLI messages are currently printed in Spanish.
 
-`--json` guarda el informe completo. Estructura (recortada):
+### JSON report
+
+`--json` saves the full report. Structure (trimmed):
 
 ```json
 {
@@ -134,51 +138,51 @@ Top IPs:
       "first_seen": "2026-12-05T08:41:00",
       "last_seen": "2026-12-05T08:41:10",
       "sources": ["198.51.100.23"],
-      "details": "usuario con éxito: sixbloq; usuarios fallidos: sixbloq",
-      "evidence": ["Dec  5 08:41:10 ryoku sshd[102]: Accepted publickey ..."]
+      "details": "usuario con éxito: analista; usuarios fallidos: analista",
+      "evidence": ["Dec  5 08:41:10 server01 sshd[102]: Accepted publickey ..."]
     }
   ],
   "top_sources": [{ "ip": "203.0.113.5", "events": 12 }]
 }
 ```
 
-## Referencia del CLI
+## CLI reference
 
-| Opción | Descripción | Por defecto |
+| Option | Description | Default |
 | --- | --- | --- |
-| `ARCHIVO...` | Logs a analizar, `.gz` incluido; `-` para stdin | stdin |
-| `--window MIN` | Ventana de correlación en minutos | `10` |
-| `--min-severity` | `info`, `low`, `medium`, `high` o `critical` | `info` |
-| `--top N` | IPs a listar en el resumen | `10` |
-| `--json ARCHIVO` | Guardar el informe en JSON | — |
-| `--list-rules` | Mostrar el catálogo de reglas y salir | — |
+| `FILE...` | Logs to analyze, `.gz` included; `-` for stdin | stdin |
+| `--window MIN` | Correlation window in minutes | `10` |
+| `--min-severity` | `info`, `low`, `medium`, `high` or `critical` | `info` |
+| `--top N` | IPs listed in the summary | `10` |
+| `--json FILE` | Save the report as JSON | — |
+| `--list-rules` | Show the rule catalogue and exit | — |
 
-## Cómo funciona
+## How it works
 
 ```
-líneas de log -> parsers -> Event (tipo, IP, usuario, ruta, estado, fecha)
-             -> reglas de correlación (ventana deslizante) -> Finding
-             -> informe de texto / JSON
+log lines -> parsers -> Event (kind, IP, user, path, status, date)
+          -> correlation rules (sliding window) -> Finding
+          -> text / JSON report
 ```
 
-- Los parsers reconocen primero el formato web combinado y después syslog o
-  ISO con mensajes SSH/sudo.
-- Las reglas agrupan por IP (o usuario) y usan una ventana deslizante para no
-  confundir 5 fallos en 10 segundos con 5 fallos repartidos en un día.
-- Los eventos sin fecha no entran en la ventana; si ningún evento la tiene, se
-  usa el total como aproximación.
+- Parsers recognize the combined web format first, then syslog or ISO
+  timestamps with SSH/sudo messages.
+- Rules group by IP (or user) and use a sliding window so five failures in ten
+  seconds are not confused with five failures spread over a day.
+- Events without a timestamp do not enter the window; if no event has one, the
+  total is used as an approximation.
 
-## Estructura del proyecto
+## Project structure
 
 ```
 log-sentinel/
 ├── logsentinel/
-│   ├── models.py      # Event, Finding, Report y niveles
-│   ├── parsers.py     # auth/SSH, sudo y web combinado
-│   ├── rules.py       # reglas de correlación y catálogo
-│   ├── engine.py      # lectura de archivos y correlación
-│   ├── cli.py         # argumentos e informes
-│   └── __main__.py    # permite `python -m logsentinel`
+│   ├── models.py      # Event, Finding, Report and severity levels
+│   ├── parsers.py     # auth/SSH, sudo and combined web logs
+│   ├── rules.py       # correlation rules and catalogue
+│   ├── engine.py      # file reading and correlation
+│   ├── cli.py         # arguments and reports
+│   └── __main__.py    # enables `python -m logsentinel`
 ├── examples/
 │   ├── auth-demo.log
 │   └── access-demo.log
@@ -197,23 +201,23 @@ log-sentinel/
 python -m unittest discover -s tests -v
 ```
 
-## Limitaciones
+## Limitations
 
-- No es un SIEM real: no hay ingesta continua, estado entre ejecuciones ni
-  enriquecimiento (GeoIP, reputación de IPs, threat intel).
-- Solo se soportan formatos de log concretos; líneas desconocidas se cuentan
-  pero no generan eventos.
-- Las reglas son heurísticas y pueden dar falsos positivos (por ejemplo, un
-  usuario legítimo que falla la contraseña varias veces).
-- En syslog sin año, se infiere el año actual (con ajuste si la fecha parece
-  futura en más de un día).
-- Logs rotados o repartidos en varios archivos deben pasarse todos juntos.
+- It is not a real SIEM: no continuous ingestion, no state between runs and no
+  enrichment (GeoIP, IP reputation, threat intel).
+- Only specific log formats are supported; unknown lines are counted but do not
+  generate events.
+- The rules are heuristics and may produce false positives (for example, a
+  legitimate user failing their password several times).
+- For syslog without a year, the current year is inferred (adjusted when the
+  date looks more than a day in the future).
+- Rotated logs or logs split across files must all be passed together.
 
-## Aviso legal
+## Legal notice
 
-Herramienta defensiva para administración de sistemas, laboratorios y
-formación. Respeta la privacidad de los logs que analices.
+Defensive tool for systems administration, labs and training. Respect the
+privacy of the logs you analyze.
 
-## Licencia
+## License
 
-MIT. Ver [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE).
